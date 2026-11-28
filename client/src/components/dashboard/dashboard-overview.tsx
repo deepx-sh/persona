@@ -22,7 +22,7 @@ export function DashboardOverview() {
         return(
             <ErrorState
                 title="Couldn't load your dashboard"
-                message={error instanceof ApiRequestError ? error.message : "Something went wrong"}
+                message={error instanceof ApiRequestError ? error.message : "Something went wrong please try again later."}
                 onRetry={()=>refetch()}
             />
         )
