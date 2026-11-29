@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { ApiError } from "../utils/ApiError.js";
+import { MulterError } from "multer";
 
 export const errorHandler = (
     err: unknown,
@@ -8,6 +9,14 @@ export const errorHandler = (
     next:NextFunction
 ): void => {
     let error = err;
+
+    if (error instanceof MulterError) {
+        const tooLarge = error.code === "LIMIT_FILE_SIZE";
+        error = new ApiError(
+            tooLarge ? 413 : 400,
+            tooLarge? "File is too large. The maximum size is 5MB":error.message
+        )
+    }
 
     if (!(error instanceof ApiError)) {
         const statusCode = (error as any)?.statusCode || (error as any)?.status || 500;
