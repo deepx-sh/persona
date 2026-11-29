@@ -1,4 +1,5 @@
 import multer from "multer";
+import { ApiError } from "../utils/ApiError.js";
 
 const storage = multer.memoryStorage()
 
@@ -11,7 +12,7 @@ export const csvUpload = multer({
         if (file.mimetype === "text/csv" || file.originalname.endsWith(".csv")) {
             cb(null, true);
         } else {
-            cb(new Error("Only CSV files are allowed"));
+            cb(new ApiError(400,"Only CSV files are allowed"));
         }
     }
 })
