@@ -50,3 +50,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T>{
 }
 
 export const apiGet = <T>(path: string) => request<T>(path);
+
+export const apiPost = <T>(path: string, body?: unknown) => {
+    if (body instanceof FormData) {
+        return request<T>(path,{method:"POST",body})
+    }
+
+    return request<T>(path, {
+        method: "POST",
+        headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+        body:body===undefined ? undefined :JSON.stringify(body)
+    })
+}
