@@ -33,7 +33,7 @@ export interface ParsedCsv{
     missingColumns:string[]
 }
 
-export function parseCotactsCsv(file: File): Promise<ParsedCsv>{
+export function parseContactsCsv(file: File): Promise<ParsedCsv>{
     return new Promise((resolve, reject) => {
         Papa.parse<Record<string, string>>(file, {
             header: true,
