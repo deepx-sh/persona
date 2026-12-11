@@ -17,3 +17,11 @@ export interface IContact extends Document{
     createdAt: Date;
     updatedAt: Date;
 }
+
+export interface IContactInsert{
+    user: string;
+    name: string;
+    company: string;
+    role: string;
+    linkedinUrl: string;
+}
