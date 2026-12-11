@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import type { IAnalyzedProfile, IContact } from "../types/contact.types.js";
-
+import { normalizeLinkedinUrl } from "../utils/normalizeLinkedinUrl.js";
 const analyzedProfileSchema = new Schema<IAnalyzedProfile>(
     {
         jobTitle: {
@@ -45,6 +45,7 @@ const contactSchema = new Schema<IContact>({
         type: String,
         required: true,
         trim: true,
+        set:normalizeLinkedinUrl
     },
     rawProfileText: {
         type: String,
@@ -57,5 +58,6 @@ const contactSchema = new Schema<IContact>({
 }, { timestamps: true })
 
 contactSchema.index({ user: 1, name: "text", company: "text", role: "text" })
+contactSchema.index({user:1,linkedinUrl:1},{unique:true})
 
 export const Contact=mongoose.model<IContact>("Contact",contactSchema)
