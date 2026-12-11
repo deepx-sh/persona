@@ -7,6 +7,8 @@ import { ApiError } from "../utils/ApiError.js";
 import { contactRowSchema, contactUpdateSchema } from "../validations/contact.validation.js";
 import { Message } from "../models/message.model.js";
 import { Icebreaker } from "../models/icebreaker.model.js";
+import { normalizeLinkedinUrl } from "../utils/normalizeLinkedinUrl.js";
+import type { IContact,IContactInsert } from "../types/contact.types.js";
 import z from "zod";
 
 export const uploadContactsCSV=asyncHandler(async(req:Request,res:Response)=>{
@@ -22,13 +24,14 @@ export const uploadContactsCSV=asyncHandler(async(req:Request,res:Response)=>{
         records = parse(req.file.buffer, {
             columns: true,
             skip_empty_lines: true,
-            trim:true
+            trim: true,
+            bom:true
         })
     } catch (err) {
         throw new ApiError(400,"Failed to parse CSV file")
     }
 
-    const validRows: any[] = []
+    const validRows: IContactInsert[] = []
     const errors: { row: number; issues: string[] }[] = [];
 
     records.forEach((row, index) => {
@@ -39,7 +42,7 @@ export const uploadContactsCSV=asyncHandler(async(req:Request,res:Response)=>{
                 name: result.data.Name,
                 company: result.data.Company,
                 role: result.data.Role,
-                linkedinUrl:result.data["LinkedIn URL"]
+                linkedinUrl:normalizeLinkedinUrl(result.data["LinkedIn URL"])
             })
         } else {
             errors.push({
@@ -53,9 +56,41 @@ export const uploadContactsCSV=asyncHandler(async(req:Request,res:Response)=>{
         throw new ApiError(400,"No valid rows found in CSV",errors)
     }
 
-    const inserted = await Contact.insertMany(validRows, { ordered: false })
+    const seen = new Set<string>()
+    const uniqueRows = validRows.filter((row) => {
+        if (seen.has(row.linkedinUrl)) return false;
+        seen.add(row.linkedinUrl)
+        return true;
+    })
+
+    const existing = await Contact.find({
+        user: userId,
+        linkedinUrl:{$in:uniqueRows.map((row)=>row.linkedinUrl)}
+    })
+        .select("linkedinUrl")
+        .lean()
     
-    res.status(201).json(new ApiResponse(201,{insertedCount:inserted.length,skippedCount:errors.length,errors},"CSV processed"))
+    const existingUrls = new Set(existing.map((contact) => contact.linkedinUrl))
+    const freshRows = uniqueRows.filter((row) => !existingUrls.has(row.linkedinUrl))
+    
+    let insertedCount = 0;
+
+    if (freshRows.length > 0) {
+        try {
+            const inserted = await Contact.insertMany(freshRows, { ordered: false })
+            insertedCount=inserted.length
+
+        } catch (error:any) {
+            if (error?.code === 11000 || error?.name === "MongoBulkWriteError") {
+                insertedCount = error.insertedCount ?? error.result?.insertedCount ?? 0;
+            } else {
+                throw error;
+            }
+        }
+    }
+    
+    const duplicateCount=validRows.length-insertedCount
+    res.status(insertedCount>0 ? 201:200).json(new ApiResponse(insertedCount>0 ? 201:200,{insertedCount,duplicateCount,skippedCount:errors.length,errors},"CSV processed"))
 })
 
 export const getContacts = asyncHandler(async (req: Request, res: Response) => {
@@ -100,11 +135,25 @@ export const updateContact = asyncHandler(async (req: Request, res: Response) =>
         throw new ApiError(400,"Validation failed",z.flattenError(result.error).fieldErrors as any)
     }
 
-    const contact = await Contact.findOneAndUpdate(
-        { _id: req.params.id as string, user: userId },
-        { $set: result.data },
+    const update = { ...result.data };
+    if (update.linkedinUrl) {
+        update.linkedinUrl =normalizeLinkedinUrl(update.linkedinUrl)
+    }
+
+    let contact: IContact|null;
+    try {
+        contact = await Contact.findOneAndUpdate(
+        { _id: req.params.id as string , user: userId },
+        { $set: update },
         {new:true}
     )
+    } catch (error:any) {
+        if (error?.code === 11000) {
+            throw new ApiError(409,"You already have a contact with this LinkedIn URL")
+        }
+        throw error;
+    }
+    
 
     if (!contact) {
         throw new ApiError(404,"Contact not found")
