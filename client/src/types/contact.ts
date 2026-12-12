@@ -12,6 +12,7 @@ export interface RowIssue{
 
 export interface ImportResult{
     insertedCount: number;
+    duplicateCount: number;
     skippedCount: number;
     errors: RowIssue[];
 }
