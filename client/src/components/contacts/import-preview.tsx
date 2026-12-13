@@ -79,6 +79,10 @@ export function ImportPreview({
                         </div>
                     </div>
 
+                    <p className="text-xs text-muted-foreground">
+                        Contacts you already have, and repeated LinkedIn URLs within this file, are skipped
+                        automatically.
+                    </p>
                     <section className="space-y-3">
                         <h3 className="text-sm font-medium">
                             Preview (first {Math.min(PREVIEW_ROWS, validRows.length)} of {" "}
