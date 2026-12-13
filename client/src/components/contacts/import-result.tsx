@@ -11,8 +11,15 @@ interface ImportResultPanelProps{
 }
 
 export function ImportResultPanel({ result, onReset }: ImportResultPanelProps) {
-    const { insertedCount, skippedCount, errors } = result
-    
+    const { insertedCount,duplicateCount, skippedCount, errors } = result
+    const summary = [
+        `${insertedCount.toLocaleString()} ${insertedCount === 1 ? "contact" : "contacts"} added`,
+        duplicateCount > 0
+            ? `${duplicateCount.toLocaleString()} ${duplicateCount === 1 ? "duplicate" : "duplicates"} ignored`
+            : null,
+        skippedCount>0 ? `${skippedCount.toLocaleString()} skipped`:null
+    ].filter(Boolean)
+        .join(" . ")
     return (
         <div className="space-y-6">
             <div className="space-y-5 rounded-xl border bg-card p-8 text-center">
@@ -21,10 +28,11 @@ export function ImportResultPanel({ result, onReset }: ImportResultPanelProps) {
                 </div>
 
                 <div className="space-y-1">
-                    <h2 className="text-xl font-semibold tracking-tight">Import complete</h2>
+                    <h2 className="text-xl font-semibold tracking-tight">
+                        {insertedCount > 0 ? "Import complete":"Nothing new to add"}
+                    </h2>
                     <p className="text-sm text-muted-foreground">
-                        {insertedCount.toLocaleString()}{insertedCount === 1 ? "contact" : "contacts"} added
-                        {skippedCount>0 ? `, ${skippedCount.toLocaleString()} skipped`:""}
+                        {summary}.
                     </p>
                 </div>
 
