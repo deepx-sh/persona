@@ -95,23 +95,25 @@ export const uploadContactsCSV=asyncHandler(async(req:Request,res:Response)=>{
 
 export const getContacts = asyncHandler(async (req: Request, res: Response) => {
     const userId = (req as any).user.id;
-    const page = parseInt(req.query.page as string) || 1;
-    const limit = parseInt(req.query.limit as string) || 20;
-    const search = (req.query.search as string) || "";
+    const page = Math.max(parseInt(req.query.page as string) || 1,1);
+    const limit = Math.max(Math.min(parseInt(req.query.limit as string) || 20,1),100);
+    const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 100) : "";
 
-    const filter: any = { user: userId };
+    const filter: Record<string,unknown> = { user: userId };
     if (search) {
-        filter.$text={$search:search}
+        const regex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+        filter.$or=[{name:regex},{company:regex},{role:regex}]
     }
 
     const [contacts, total] = await Promise.all(
         [Contact.find(filter)
-            .sort({ createdAt: -1 })
+            .select("-rawProfileText - __v")
+            .sort({ createdAt: -1,_id:-1 })
             .skip((page - 1) * limit)
             .limit(limit),Contact.countDocuments(filter)]
     )
 
-    res.status(200).json(new ApiResponse(200, { contacts, pagination: { page,limit,total,totalPags:Math.ceil(total/limit)}}))
+    res.status(200).json(new ApiResponse(200, { contacts, pagination: { page, limit, total, totalPags: Math.ceil(total / limit) } }))
 })
 
 export const getContactById = asyncHandler(async (req: Request, res: Response) => {
