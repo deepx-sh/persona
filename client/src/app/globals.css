@@ -58,6 +58,7 @@
   --border: oklch(0.929 0.013 255.508); /* slate-200 */
   --input: oklch(0.929 0.013 255.508);
   --ring: oklch(0.508 0.118 165.612);
+  --radius:0.75rem;
 }
 
 @layer base {
