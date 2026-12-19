@@ -62,3 +62,5 @@ export const apiPost = <T>(path: string, body?: unknown) => {
         body:body===undefined ? undefined :JSON.stringify(body)
     })
 }
+
+export const apiDelete=<T>(path:string)=>request<T>(path,{method:"DELETE"})
