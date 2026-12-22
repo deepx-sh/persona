@@ -13,7 +13,7 @@ export function IssueList({ title, issues }: IssueListProps) {
     const hidden = issues.length - MAX_LISTED;
 
     return (
-        <section className="rounded-cl border bg-card p-5">
+        <section className="rounded-xl border bg-card p-5">
             <h3 className="text-sm font-medium">{title}</h3>
             <p className="mt-0.5 text-xs text-muted-foreground">Row numbers count the header as row 1</p>
 
