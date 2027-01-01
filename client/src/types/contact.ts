@@ -12,6 +12,7 @@ export interface Contact{
     }
     createdAt: string;
     updatedAt: string;
+    rawProfileText?: string;
 }
 
 export interface Pagination{
