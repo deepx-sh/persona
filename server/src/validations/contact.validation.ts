@@ -21,5 +21,5 @@ export const contactUpdateSchema = z.object({
 })
 
 export const analyzeProfileSchema = z.object({
-    rawProfileText:z.string().min(20,"Please provide at least a few sentences of profile text")
+    rawProfileText:z.string().trim().min(20,"Please provide at least a few sentences of profile text").max(8000,"Profile text is too long (max 8,000 characters)")
 })
