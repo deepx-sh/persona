@@ -40,8 +40,8 @@ export function ImportResultPanel({ result, onReset }: ImportResultPanelProps) {
                     <Button type="button" variant="outline" className="h-10" onClick={onReset}>
                         Import another file
                     </Button>
-                    <Link href="/dashboard" className={cn(buttonVariants(), "h-10")}>
-                    Back to dashboard</Link>
+                    <Link href="/contacts" className={cn(buttonVariants(), "h-10")}>
+                    View Dashboard</Link>
                 </div>
             </div>
             <IssueList title="Rows the server skipped" issues={errors}/>
