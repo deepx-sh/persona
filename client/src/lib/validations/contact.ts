@@ -13,3 +13,12 @@ export const contactRowSchema = z.object({
     role: z.string().trim().min(1, "Role is required"),
     linkedinUrl:httpUrl
 })
+
+export const analyzeProfileSchema = z.object({
+    rawProfileText: z.string()
+        .trim()
+        .min(20, "Paste at least a few sentences of profile text")
+        .max(8000,"That's too long. Keep it under 8,000 characters.")
+})
+
+export type AnalyzeProfileValues = z.infer<typeof analyzeProfileSchema>;
