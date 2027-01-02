@@ -63,4 +63,11 @@ export const apiPost = <T>(path: string, body?: unknown) => {
     })
 }
 
+export const apiPatch = <T>(path: string, body: unknown) =>
+    request<T>(path, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body:JSON.stringify(body)
+    })
+
 export const apiDelete=<T>(path:string)=>request<T>(path,{method:"DELETE"})
